@@ -1,0 +1,164 @@
+[
+  {
+    "topic": "Java Garbage Collection and Memory Management",
+    "difficulty": "ADVANCED",
+    "explanation": "Java Memory Management separates memory into the Stack and the Heap. The Stack is used for thread execution, local variables, and method call frames, behaving in a LIFO manner. The Heap is used for dynamic memory allocation of objects, shared across all threads. Garbage Collection (GC) is the process by which the JVM automatically reclaims heap memory occupied by objects that are no longer reachable from any GC Roots (such as active thread stacks, static variables, or JNI references). JVM heap is split into the Young Generation (Eden space, survivor spaces S0 and S1) and the Old (Tenured) Generation. New objects are allocated in Eden. When Eden fills, a Minor GC occurs: surviving objects are moved to S0/S1. After surviving multiple rounds (determined by the aging threshold), they are promoted to the Old Generation. Major GC (or Full GC) cleans the Old Generation. Modern GC algorithms include G1 (Garbage-First) which divides the heap into equal-sized regions and cleans regions with the most garbage first, ZGC (Z Garbage Collector) which is a low-latency concurrent garbage collector designed to handle multi-terabyte heaps with sub-millisecond pauses, and Shenandoah which performs concurrent compaction.",
+    "keyPoints": [
+      "Stack memory is fast, thread-local, and holds primitives/references. Heap memory is shared and holds all objects.",
+      "GC Roots include active local variables, active threads, JNI references, and static class variables.",
+      "Young generation uses copy collection (Eden and Survivor spaces). Old generation holds long-lived objects.",
+      "Modern GCs (G1, ZGC, Shenandoah) focus on concurrent phases to minimize Stop-the-World (STW) pauses."
+    ],
+    "sampleQuestions": [
+      "Explain the difference between Stack and Heap memory in Java.",
+      "How does JVM Garbage Collection work, and what are GC Roots?",
+      "Compare G1GC with ZGC in terms of performance and pausing behavior."
+    ],
+    "idealAnswers": [
+      "Stack memory is allocated per thread for execution frames and local variables; heap memory is shared for all object instances. Objects on the heap are cleaned by GC when no references from GC Roots exist. Minor GC cleans Eden/Survivor spaces, while Full GC cleans Tenured space. G1GC divides the heap into regions and performs incremental collection, whereas ZGC runs concurrently with application threads, achieving sub-millisecond pause times by using colored pointers and load barriers."
+    ],
+    "type": "concept"
+  },
+  {
+    "topic": "Java Concurrency and Memory Model",
+    "difficulty": "ADVANCED",
+    "explanation": "The Java Memory Model (JMM) defines how threads interact through memory and specifies when changes made by one thread become visible to others. It establishes the 'Happens-Before' guarantee, ensuring consistent execution. Thread safety is achieved using synchronization, locks, or volatile variables. The 'volatile' keyword ensures visibility: reads and writes to a volatile variable go directly to main memory, bypassing CPU caches, preventing instruction reordering. However, volatile does not guarantee atomicity (e.g., volatile count++ is not thread-safe). For mutual exclusion and thread coordination, Java provides synchronized blocks and explicit Locks (ReentrantLock) from java.util.concurrent.locks. ReentrantLock offers features like fairness queues, tryLock, and interruptible locks. Thread pools are managed using ExecutorService (via ThreadPoolExecutor) to avoid the overhead of spawning new OS-level threads. ThreadPoolExecutor configures core pool size, maximum pool size, keep-alive time, and a blocking queue (such as LinkedBlockingQueue or SynchronousQueue). Synchronizers like CountDownLatch, CyclicBarrier, and Semaphore coordinate complex multi-threaded workflows.",
+    "keyPoints": [
+      "JMM guarantees happens-before relationship for memory visibility and instruction ordering.",
+      "Volatile ensures visibility and prevents reordering, but does not guarantee atomic operations.",
+      "Synchronized uses intrinsic locks (monitors) in the JVM. ReentrantLock is a library-level lock with advanced features like timeout and interrupt handling.",
+      "ThreadPoolExecutor coordinates a pool of threads using a Task Queue, preventing system overload."
+    ],
+    "sampleQuestions": [
+      "What is the Java Memory Model and what does the 'Happens-Before' relationship mean?",
+      "Explain the 'volatile' keyword. Does it guarantee atomicity?",
+      "What is a ThreadPoolExecutor and what are its core configuration parameters?"
+    ],
+    "idealAnswers": [
+      "The JMM defines how CPU memory writes are made visible to other threads. Happens-Before is a visibility guarantee. Volatile forces reads/writes directly to main memory and prevents compiler reordering, but doesn't guarantee atomicity for compound operations (like increments). ThreadPoolExecutor uses parameters: corePoolSize (active threads), maxPoolSize (max threads), keepAliveTime (idle thread timeout), and workQueue (holds pending tasks) to manage concurrent execution safely."
+    ],
+    "type": "concept"
+  },
+  {
+    "topic": "Spring Boot Bean Lifecycle and Scopes",
+    "difficulty": "INTERMEDIATE",
+    "explanation": "A Spring Bean is an object instantiated, assembled, and managed by the Spring IoC (Inversion of Control) container. The Bean Lifecycle includes several stages: 1. Instantiation (creating the object instance). 2. Populate Properties (dependency injection). 3. Aware Interfaces (BeanNameAware, BeanFactoryAware, ApplicationContextAware invoke callback methods). 4. Bean Post-Processors (postProcessBeforeInitialization). 5. Initialization callback (annotated with @PostConstruct, or implementing InitializingBean's afterPropertiesSet(), or custom init-method). 6. Bean Post-Processors (postProcessAfterInitialization). 7. Ready for use. 8. Destruction callback (annotated with @PreDestroy, or implementing DisposableBean's destroy(), or custom destroy-method). Spring supports six scopes: 1. Singleton (default, single instance per IoC container). 2. Prototype (new instance created every time it is requested). 3. Request (new instance per HTTP request, web-aware). 4. Session (new instance per HTTP session, web-aware). 5. Application (single instance per ServletContext). 6. WebSocket (new instance per WebSocket lifecycle). Injection of a shorter-lived bean (like prototype) into a longer-lived bean (like singleton) requires scoped proxies or lookup method injection to prevent the prototype bean from being instantiated only once.",
+    "keyPoints": [
+      "Spring IoC Container manages instantiation, dependency injection, lifecycle, and destruction of beans.",
+      "Initialization callbacks include @PostConstruct and InitializingBean's afterPropertiesSet.",
+      "Destruction callbacks include @PreDestroy and DisposableBean's destroy.",
+      "Singleton is the default scope. Prototype beans are not fully managed after initialization; destruction callbacks are not called by Spring.",
+      "Scoped proxies are needed when injecting prototype-scoped beans into singleton-scoped beans."
+    ],
+    "sampleQuestions": [
+      "Describe the complete lifecycle of a Spring Bean.",
+      "What are the different Spring Bean Scopes and how do they differ?",
+      "How do you handle injecting a prototype bean into a singleton bean safely?"
+    ],
+    "idealAnswers": [
+      "The lifecycle starts with instantiation and dependency injection, followed by Aware interfaces, @PostConstruct / InitializingBean callbacks, BeanPostProcessors, use, and finally @PreDestroy / DisposableBean callbacks. Scopes include singleton, prototype, request, session, application, and websocket. To inject a prototype bean into a singleton safely, use a Scoped Proxy (ProxyMode.TARGET_CLASS) or Lookup Method Injection to ensure a fresh prototype instance is retrieved on each access rather than caching it once during singleton creation."
+    ],
+    "type": "concept"
+  },
+  {
+    "topic": "Spring Boot Transaction Management and AOP",
+    "difficulty": "ADVANCED",
+    "explanation": "Spring Transaction Management utilizes Aspect-Oriented Programming (AOP) under the hood. When a method is annotated with @Transactional, Spring creates a dynamic proxy around the target bean (using JDK dynamic proxies if the class implements interfaces, or CGLIB proxy subclasses if it doesn't). When a caller invokes the proxied method, the transaction interceptor intercepting the call starts a database transaction via the PlatformTransactionManager. It then executes the target method. If the method completes successfully, the interceptor commits the transaction. If a runtime (unchecked) exception is thrown (derived from RuntimeException or Error), the interceptor rolls back the transaction by default. Checked exceptions do not cause a rollback unless explicitly configured using rollbackFor. Key transaction propagation behaviors include: REQUIRED (joins existing transaction, or starts new one if none exists; default), REQUIRES_NEW (always starts a new transaction, suspending the existing one), and NESTED (runs inside a nested transaction using savepoints). Self-invocation (calling a @Transactional method from another method within the same bean class) bypasses the Spring proxy, meaning no transaction will be started or managed for the inner call.",
+    "keyPoints": [
+      "Spring @Transactional is implemented using AOP proxies (JDK dynamic proxy or CGLIB subclass).",
+      "Transactions roll back automatically for RuntimeException and Error, but NOT checked Exception unless configured.",
+      "Propagation behaviors govern transaction boundaries: REQUIRED joins, REQUIRES_NEW suspends and starts new, NESTED uses JDBC savepoints.",
+      "Self-invocation bypasses the proxy; calling a @Transactional method internally in the same bean disables transactional behavior."
+    ],
+    "sampleQuestions": [
+      "How does Spring's @Transactional annotation work under the hood?",
+      "What is transaction propagation, and what is the difference between REQUIRED and REQUIRES_NEW?",
+      "Why does a call to a @Transactional method from within the same class fail to start a transaction?"
+    ],
+    "idealAnswers": [
+      "Spring creates a dynamic proxy around the bean. The proxy intercepts calls, manages the connection, and commits/rolls back. Spring defaults to rolling back only on unchecked exceptions. REQUIRED joins an active transaction or creates one; REQUIRES_NEW suspends the active transaction and starts a separate physical database transaction. Internal self-invocation bypasses the AOP proxy subclass and directly calls the target method on 'this', meaning the transactional advice is never intercepted."
+    ],
+    "type": "concept"
+  },
+  {
+    "topic": "SQL Indexing and Query Performance Tuning",
+    "difficulty": "ADVANCED",
+    "explanation": "An index is a database structure used to speed up retrieval of rows from a table. The most common index type is a B-Tree index, which keeps data sorted and allows search, sequential access, insertions, and deletions in logarithmic time (O(log N)). Databases support Clustered and Non-Clustered indexes. A Clustered index determines the physical order of data storage in the table. There can only be one clustered index per table (typically the Primary Key). The leaf nodes of a clustered index contain the actual data rows. A Non-Clustered index is a separate structure containing the indexed keys and pointers to the row in the clustered index (row locator). Covering Indexes contain all fields referenced in a SELECT query, allowing the database engine to retrieve the data solely from the index leaf nodes, bypassing the table lookup (avoiding bookmark lookup overhead). Query optimization is analyzed using EXPLAIN plans, which detail how the engine intends to execute a query (e.g., Index Scan, Table Scan, Index Seek, Nest Loop vs Hash Join). A Scan inspects the whole index/table, whereas a Seek traverses the B-Tree directly to locate specific keys. Composite indexes require matching queries from the leftmost columns (Leftmost Prefix Rule).",
+    "keyPoints": [
+      "B-Tree index maintains sorted order for fast lookup, range scans, and sorting operations.",
+      "Clustered index dictates physical row storage order (one per table). Leaf nodes contain actual rows.",
+      "Non-Clustered index leaf nodes contain index keys and reference pointers to clustered index rows.",
+      "Covering index covers all columns in SELECT/WHERE, eliminating bookmark lookup/table access.",
+      "EXPLAIN plan shows execution paths. Index Seek is generally faster than Index Scan, which is faster than Table Scan."
+    ],
+    "sampleQuestions": [
+      "Explain the difference between a Clustered and a Non-Clustered index.",
+      "What is a covering index and how does it optimize database performance?",
+      "What is the difference between an Index Scan and an Index Seek in an EXPLAIN plan?"
+    ],
+    "idealAnswers": [
+      "A clustered index defines the physical order of data rows on disk, meaning only one exists per table and its leaf nodes hold the actual data. A non-clustered index is a separate sorted structure pointing to the physical rows. A covering index contains all query-required columns, avoiding expensive row locators. In execution plans, an Index Seek traverses the B-Tree to find a specific key, while an Index Scan reads the entire index tree from start to end, which is slower for selective queries."
+    ],
+    "type": "concept"
+  },
+  {
+    "topic": "SQL Transactions and Isolation Levels",
+    "difficulty": "ADVANCED",
+    "explanation": "Database transactions are governed by ACID properties: Atomicity (all or nothing), Consistency (preserves database rules), Isolation (independent concurrent execution), and Durability (survives crashes). The SQL standard defines four transaction isolation levels to balance concurrency and integrity: 1. Read Uncommitted (allows Dirty Reads - reading uncommitted data from other transactions). 2. Read Committed (prevents dirty reads, but allows Non-Repeatable Reads - re-reading the same row within a transaction returns different values because another transaction committed changes). 3. Repeatable Read (prevents dirty and non-repeatable reads, but allows Phantom Reads - querying a range of rows twice returns a different set of rows because another transaction inserted/deleted rows). 4. Serializable (prevents all three anomalies by forcing transactions to run in a serialized order, typically using lock ranges or optimistic concurrency control). In MVCC (Multi-Version Concurrency Control), read operations do not block write operations, and write operations do not block read operations. Instead, the database maintains multiple versions of data rows, allowing a transaction to read consistent snapshots of the data as of the transaction's start time.",
+    "keyPoints": [
+      "ACID defines transaction reliability. Isolation levels manage trade-offs between speed and consistency.",
+      "Dirty Read: Reading uncommitted data. Non-repeatable Read: Row value changes. Phantom Read: Set of matching rows changes.",
+      "Serializable is the strictest level, locking rows or ranges, which reduces concurrency.",
+      "MVCC (Multi-Version Concurrency Control) optimizes reads and writes concurrently by keeping row versions instead of global locking."
+    ],
+    "sampleQuestions": [
+      "What are the four SQL transaction isolation levels and what anomalies do they prevent?",
+      "Explain the difference between a Non-Repeatable Read and a Phantom Read.",
+      "How does MVCC (Multi-Version Concurrency Control) improve database concurrency?"
+    ],
+    "idealAnswers": [
+      "The four isolation levels are Read Uncommitted, Read Committed (prevents dirty reads), Repeatable Read (prevents non-repeatable reads), and Serializable (prevents phantom reads). A non-repeatable read is when a single row's values change upon re-reading; a phantom read is when new rows are added or removed within a queried range. MVCC avoids locking by letting reads view a historical version (snapshot) of the database while writes create new versions, preventing readers from blocking writers."
+    ],
+    "type": "concept"
+  },
+  {
+    "topic": "System Design Caching and Scalability Strategies",
+    "difficulty": "INTERMEDIATE",
+    "explanation": "Scalability is the capability of a system to handle growing amounts of work by adding resources. Vertical scaling (scaling up) means adding more power (CPU, RAM) to an existing server, which has hardware ceilings and introduces a single point of failure. Horizontal scaling (scaling out) means adding more servers to the system pool, coordinated by load balancers, supporting high availability. Caching is a crucial scaling technique that stores copy of frequently accessed data in fast, in-memory stores like Redis or Memcached. Caching patterns include: 1. Cache-Aside (Lazy Loading): The application queries the cache first. If a cache miss occurs, it reads from the database, writes the data to the cache, and returns it. 2. Write-Through: The application writes data to the cache, and the cache synchronously writes it to the database before returning success. 3. Write-Behind (Write-Back): The application writes to the cache, which acknowledges immediately. The cache then asynchronously writes back updates to the database, optimizing write performance. Cache invalidation strategies include TTL (Time to Live) expiration and eviction policies like LRU (Least Recently Used) and LFU (Least Frequently Used). Cache stampede occurs when many concurrent requests query a cache miss simultaneously, causing database overload; this is mitigated by locking or pre-populating.",
+    "keyPoints": [
+      "Horizontal scaling adds machines to distribute load. Load balancers distribute requests.",
+      "In-memory caches (Redis, Memcached) reduce database read latency and offload queries.",
+      "Cache-Aside is standard for general reads. Write-Through guarantees consistency. Write-Behind optimizes write speed.",
+      "Eviction algorithms (LRU, LFU) manage memory limits. TTL ensures data eventual freshness."
+    ],
+    "sampleQuestions": [
+      "Compare horizontal scaling with vertical scaling. When is each appropriate?",
+      "Explain the Cache-Aside caching pattern and compare it with Write-Through caching.",
+      "What is a cache stampede and how do you prevent it?"
+    ],
+    "idealAnswers": [
+      "Vertical scaling adds resources to a single node, while horizontal scaling adds more nodes. Horizontal is preferred for fault tolerance. Cache-Aside queries the cache, on miss reads DB, writes to cache; Write-Through writes to cache and database synchronously, ensuring consistency but introducing write latency. A cache stampede happens when multiple requests hit a cache miss at the same time and overload the DB; it is prevented by using mutex locks (single flight pattern) or background refresh."
+    ],
+    "type": "concept"
+  },
+  {
+    "topic": "Microservices Communication and Message Queues",
+    "difficulty": "ADVANCED",
+    "explanation": "Microservices communicate via synchronous protocols (HTTP/REST, gRPC) or asynchronous messaging (Message Queues, Pub/Sub). Synchronous communication is simple but tightens coupling, increases latency (cascading calls), and introduces runtime dependency. Asynchronous communication decouples services using message brokers like Apache Kafka or RabbitMQ. RabbitMQ is a traditional message broker supporting complex routing keys, exchanges, and queue patterns (AMQP) where messages are acknowledged and deleted after consumption. Apache Kafka is a distributed event streaming platform where messages are stored in append-only partitions as an immutable commit log. Kafka retains messages even after consumption, allowing consumers to rewind offsets and replay event streams. Microservices transactional consistency across distributed boundaries is managed using the Saga Pattern (orchestrated or choreographed series of local transactions with compensating actions for rollback) rather than two-phase commit (2PC) which blocks resources and degrades performance. The Outbox Pattern solves the atomic write problem: a service writes the domain event into a database 'outbox' table within the same local transaction as the business entity update, and a separate process reads the outbox table and publishes events to the queue, ensuring at-least-once delivery.",
+    "keyPoints": [
+      "Sync protocols (gRPC, REST) are blocking. Async brokers (Kafka, RabbitMQ) decouple services.",
+      "RabbitMQ routes messages to queues and deletes them on ack. Kafka uses distributed partitioned commit logs for high-throughput streaming.",
+      "Distributed transactions are resolved using Saga Pattern (local transactions + compensating rollbacks).",
+      "Outbox Pattern ensures eventual consistency by writing business data and events to the database in a single transaction before publishing."
+    ],
+    "sampleQuestions": [
+      "Compare synchronous and asynchronous communication in microservices.",
+      "What are the structural differences between RabbitMQ and Apache Kafka?",
+      "Explain the Saga Pattern and the Outbox Pattern in distributed systems."
+    ],
+    "idealAnswers": [
+      "Synchronous communication is blocking and increases coupling, whereas asynchronous decouples services. RabbitMQ uses message queues with routing keys and deletes messages post-consumption. Kafka is a partition-based distributed log that retains messages, allowing high-throughput pub/sub and replays. The Saga pattern manages distributed consistency using ordered local transactions and compensating rollbacks on failure. The Outbox pattern writes business states and event payloads to the same DB locally, avoiding split-brain scenarios before publishing to Kafka/RabbitMQ."
+    ],
+    "type": "concept"
+  }
+]
